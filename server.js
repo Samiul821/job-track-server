@@ -16,7 +16,7 @@ connectDB();
 // Middleware
 app.use(
   cors({
-    origin: process.env.CLIENT_URL,
+    origin: "http://localhost:5173",
     credentials: true,
   }),
 );
@@ -25,7 +25,7 @@ app.use(express.json());
 app.use(cookieParser());
 
 // Routes
-app.use("/api/users", userRoutes);
+app.use("/users", userRoutes);
 
 // Test Route
 app.get("/", (req, res) => {

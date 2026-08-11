@@ -1,55 +1,46 @@
-const bcrypt = require("bcryptjs");
 const User = require("../models/User");
 
 const registerUser = async (req, res) => {
   try {
-    const { name, email, jobRole, password } = req.body;
+    const { uid, name, email, jobRole, photoURL } = req.body;
 
-    // Check required fields
-    if (!name || !email || !jobRole || !password) {
+    if (!uid || !name || !email || !jobRole) {
       return res.status(400).json({
         success: false,
         message: "All fields are required",
       });
     }
 
-    // Check existing user
+    console.log("Body:", req.body);
+
     const existingUser = await User.findOne({ email });
 
     if (existingUser) {
       return res.status(409).json({
         success: false,
-        message: "User already exists with this email",
+        message: "User already exists",
       });
     }
 
-    // Hash password
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    // Create user
     const user = await User.create({
+      uid,
       name,
       email,
       jobRole,
-      password: hashedPassword,
+      photoURL,
     });
 
     res.status(201).json({
       success: true,
-      message: "User registered successfully",
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        jobRole: user.jobRole,
-      },
+      message: "Registration Successful",
+      user,
     });
   } catch (error) {
-    console.error("Register error:", error);
+    console.log(error);
 
     res.status(500).json({
       success: false,
-      message: "Server error",
+      message: "Server Error",
     });
   }
 };
